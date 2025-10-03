@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Insta Photo Prompts</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <style>
+            :root {
+                --bg-main: #181c20;
+                --bg-card: #23272c;
+                --bg-modal: #272b30;
+                --bg-detail: #21252b;
+                --accent: #3997ed;
+                --text-main: #eceeee;
+                --text-secondary: #b6bac1;
+                --prompt-main: #323a45;
+                --prompt-secondary: #303943;
+                --final: #355378;
+                --shadow: 0 2px 10px #000a;
+                --expand-btn-svg-size: 30px;
+            }
+            body {
+                font-family: Arial, sans-serif;
+                background: var(--bg-main);
+                margin: 0;
+                color: var(--text-main);
+                box-sizing: border-box;
+            }
+            .container {
+                /* max-width: 700px; */
+                margin: auto;
+                padding: 2em;
+                /* padding: 2em; */
+                /* display: flex; */
+                /* flex-direction: row;
+                flex-wrap: wrap; */
+                /* align-content: center; */
+                justify-content: center;
+            }
+            #cardsContainer {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-content: center;
+                justify-content: space-evenly;
+                align-items: center;
+                column-gap: 0.25rem;
+            }
+            .addBtn-container {
+                display: flex;
+                align-items: center;
+                align-content: center;
+                flex-wrap: wrap;
+                position: relative;
+            }
+            .plus-btn {
+                font-size: 2em;
+                width: 45px;
+                height: 45px;
+                border-radius: 50%;
+                border: none;
+                background: var(--accent);
+                color: #dddddd;
+                cursor: pointer;
+                margin-block: 0.5em;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.2s ease;
+            }
+            .plus-btn svg {
+                fill: #dddddd;
+            }
+            #prompt-count-text {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: #8fb1cf;
+                font-weight: 700;
+            }
+            #searchInput {
+                padding-block: 1rem;
+                padding-inline: 1rem;
+                color: var(--text-secondary);
+            }
+            #searchInput:focus-visible {
+                outline: 2px solid #3d3d3d;  
+            }
+            .card {
+                background: var(--bg-card);
+                box-shadow: var(--shadow);
+                border-radius: 10px;
+                overflow: hidden;
+                position: relative;
+                margin-bottom: 2em;
+                /* text-align: center; */
+                display: flex;
+                flex-direction: column;
+                align-content: center;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .card img {
+                display: block;
+                width: auto;
+                max-width: 100%;
+                height: 400px;
+                object-fit: contain;
+                background: #111;
+                margin-top: 1rem;
+                border-radius: 0.5rem;
+            }
+            .card .title {
+                padding-block: 0.75rem;
+                padding-inline: 1rem;
+                font-weight: 700;
+                /* font-size: 1.25em; */
+                font-size: 1rem;
+                color: var(--accent);
+                width: 100%;
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-content: center;
+                justify-content: space-around;
+                align-items: center;
+                text-align: center;
+            }
+            .expand-btn {
+                /* position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                right: 5%; */
+                background: none;
+                border: none;
+                /* padding: 0.5em; */
+                cursor: pointer;
+                font-size: 1.5em;
+                color: var(--accent);
+                display: flex;
+                align-content: center;
+                justify-content: center;
+                align-items: center;
+                flex-wrap: wrap;
+                padding: 0;
+            }
+            .expand-btn svg {
+                width: var(--expand-btn-svg-size);
+                height: var(--expand-btn-svg-size);
+            }
+            .rotate-svg-180 {
+                transform: rotate(180deg);
+                transform-origin: 50% 50%;
+            }
+
+            .modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(20, 23, 28, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                z-index: 111;
+                flex-direction: column;
+            }
+            .modal-content {
+                background: var(--bg-modal);
+                border-radius: 10px;
+                padding: 2em;
+                min-width: 320px;
+                position: relative;
+                color: var(--text-main);
+                box-shadow: var(--shadow);
+            }
+            #modalForm input {
+                padding-block: 0.25rem;
+                padding-inline: 0.5rem;
+                font-size: 0.875rem;
+            }
+            #modalForm textarea {
+                margin-top: 0.15rem;
+            }
+            #photoInput {
+                margin-block: 1rem;
+            }
+            #aiNameInput, #modelNameInput, #editModalForm Input, #rating {
+                margin-bottom: 1em;
+                box-sizing: border-box;
+                background: var(--bg-detail);
+                color: var(--text-main);
+                border: 1px solid #222;
+                border-radius: 6px;
+    
+            }
+            .close {
+                position: absolute;
+                top: 12px;
+                right: 15px;
+                font-size: 2em;
+                color: #aaa;
+                cursor: pointer;
+            }
+            textarea {
+                width: 100%;
+                min-height: 60px;
+                margin-bottom: 10px;
+                font-size: 1em;
+                resize: vertical;
+                box-sizing: border-box;
+                background: var(--bg-detail);
+                color: var(--text-main);
+                border: 1px solid #222;
+                border-radius: 6px;
+            }
+            .small-area {
+                min-height: 45px;
+                font-size: 0.95em;
+            }
+            input[type="text"] {
+                width: 100%;
+                margin-bottom: 1em;
+                font-size: 1em;
+                box-sizing: border-box;
+                background: var(--bg-detail);
+                color: var(--text-main);
+                border: 1px solid #222;
+                border-radius: 6px;
+            }
+            label {
+                color: var(--accent);
+                font-weight: 500;
+            }
+            #submitPromptBtn, #updatePromptBtn {
+                background: var(--accent);
+                color: #fff;
+                padding: 0.75em 1.3em;
+                font-size: 1em;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+            }
+            .hidden {
+                display: none !important;
+            }
+            .title {
+                position: relative;
+            }
+            @media (max-width: 600px) {
+                .container {
+                    padding: 0.5em;
+                }
+            }
+            .card-details {
+                border-top: 1px solid #222;
+                background: var(--bg-detail);
+                font-size: 1em;
+                display: flex;
+                flex-direction: column;
+                gap: 0.65em;
+                transition: max-height 0.25s cubic-bezier(0.65, 0, 0.35, 1);
+                max-height: 0;
+                overflow: hidden;
+                width: 95%;
+            }
+            .card-details.expanded {
+                display: flex;
+                max-height: 400px;
+                padding-bottom: 1em;
+                width: 95%;
+            }
+            .main-prompt {
+                background: var(--prompt-main);
+                color: var(--text-main);
+                border-radius: 7px;
+                padding: 0.45em 0.7em;
+                font-family: monospace;
+                font-size: 1em;
+            }
+            .secondary-prompt {
+                background: var(--prompt-secondary);
+                color: var(--text-secondary);
+                border-radius: 7px;
+                padding: 0.3em 0.7em;
+                font-size: 0.97em;
+                font-family: monospace;
+            }
+            .final-prompt {
+                background: var(--final);
+                color: #fff;
+                border-left: 4px solid var(--accent);
+                border-radius: 7px;
+                padding: 0.3em 0.7em;
+                font-size: 1em;
+                font-family: monospace;
+                cursor: pointer;
+                transition: background 0.2s;
+            }
+            .final-prompt.copied,
+            .main-prompt.copied,
+            .secondary-prompt.copied {
+                background: #228c52;
+            }
+            .prompt-labels {
+                padding: 0.45em 0.7em;
+                font-family: monospace;
+                font-size: 1em;
+            }
+            .empty-textfield {
+                display: none;
+            }
+            .aiNameModelDiv {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-content: center;
+                justify-content: flex-start;
+                align-items: center;
+                padding-inline: 0.5rem;
+                column-gap: 1rem;
+                margin-top: 1rem;
+            }
+            .ai-name, .model-name {
+                font-weight: bold;
+                color: #2c4677;
+                padding: 0.23em 0.7em;
+                background: #eef4fc;
+                border-radius: 7px;
+                font-size: 1em;
+                display: inline-block;
+                /* margin-bottom:2px; */
+            }
+            #editModalForm Input {
+                margin-bottom: 1rem;
+            }
+            .editDelBtnDiv {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                z-index: 2;
+                display: flex;
+                flex-direction: column;
+                flex-wrap: wrap;
+                align-content: center;
+                justify-content: center;
+                align-items: center;
+                gap: 1.5rem;
+
+            }
+            .edit-btn, .delete-btn {
+                /* background: #dddddd; */
+                background: #5b5b5b;
+                /* border: 1px solid #4a90e2; */
+                border: none;
+                border-radius: 50%;
+                width: 36px;
+                height: 36px;
+                font-size: 1.3em;
+                color: #4a90e2;
+                cursor: pointer;
+                box-shadow: 0 1px 4px #0002;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.2s ease;
+                opacity: 80%;
+            }
+            .edit-btn:hover {
+                /* background: #eaeaea; */
+                background: #2d489f;
+                /* color: #3069a4; */
+                scale: 1.2;
+            }
+            .edit-btn svg {
+                fill: #5ea8ff;
+                fill: #e3e3e3;
+            }
+            .delete-btn {
+                color: #ff3b3b;
+                background: #a7003e;
+                border: none;
+                transition: all 0.2s ease;
+            }
+            .delete-btn:hover {
+                background: #ff1f1f;
+                scale: 1.2;
+                
+            }
+            .fav-btn {
+                background: transparent;
+                border: none;
+                transition: all 0.2s ease;
+                z-index: 1000;
+            }
+            .hidden-cards {
+                display: none !important;
+            }
+            .downloadBtnDiv {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-content: center;
+                align-items: center;
+                justify-content: space-around;
+                width: 100%;
+                margin-block: 1rem;
+            }
+            .download-btn {
+                background: #404040;
+                display: flex;
+                align-content: center;
+                justify-content: center;
+                align-items: center;
+                border: 1px solid;
+                border-radius: 50%;
+                padding: 0.5rem;
+            }
+            .download-btn svg {
+                fill: #08ed86;
+            }
+            /* .link-icon:hover, */
+            .download-btn:hover,
+            .card a:hover {
+                scale: 1.2;
+                transition: all 0.3s ease;
+            }
+            .card a {
+                background: #404040;
+                display: flex;
+                align-content: center;
+                justify-content: center;
+                align-items: center;
+                border: 1px solid;
+                border-radius: 50%;
+                padding: 0.5rem;
+            }
+            .card a>svg {
+                fill: var(--accent);
+            }
+
+
+        </style>
+
+    </head>
+    <body>
+        <div class="container">
+            <div class="addBtn-container">
+                <button
+                    id="addPromptBtn"
+                    class="plus-btn"
+                    title="Add new entry"
+                >
+                    +
+                </button>
+                <div id="prompt-count-text">0</div>
+            </div>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by Ai Name or Model Name…"
+                autocomplete="off"
+            />
+            <div id="cardsContainer"></div>
+        </div>
+
+        <!-- Add/Edit Modal -->
+        <div
+            id="modal"
+            class="modal hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
+            <div class="modal-content">
+                <span id="closeModal" class="close" title="Close">&times;</span>
+                <h2 id="modalTitle" style="margin-top: 0; color: var(--accent)">
+                    Add New Entry
+                </h2>
+                <form id="modalForm" autocomplete="off">
+                    <label for="photoInput">Main Photo (jpg, png, webp):</label>
+                    <input
+                        type="file"
+                        id="photoInput"
+                        accept="image/png, image/jpeg, image/webp"
+                        required
+                    />
+
+                    <label for="aiNameInput">AI Name:</label>
+                    <input
+                        list="ai-names"
+                        id="aiNameInput"
+                        name="aiNameInput"
+                        autocomplete="off"
+                        required
+                    />
+                    <datalist id="ai-names">
+                        <option value="Gemini"></option>
+                        <option value="Chat-GPT"></option>
+                        <option value="Midjourney"></option>
+                        <option value="Leonardo AI"></option>
+                    </datalist>
+
+                    <label for="modelNameInput">Model Name:</label>
+                    <input
+                        list="model-names"
+                        id="modelNameInput"
+                        name="modelNameInput"
+                        autocomplete="off"
+                        required
+                    />
+                    <datalist id="model-names">
+                        <option value="2.5 Flash"></option>
+                        <option value="2.5 Pro"></option>
+                        <option value="GPT-4o mini"></option>
+                        <option value="GPT-5 mini"></option>
+                    </datalist>
+
+                    <label for="instaLinkInput">Link (URL):</label>
+                    <input
+                        type="url"
+                        id="instaLinkInput"
+                        name="instaLinkInput"
+                        placeholder="https://example.com"
+                    />
+
+                    <label for="promptPhotoInput"
+                        >Prompt Text Photo (jpg, png, webp):</label
+                    >
+                    <input
+                        type="file"
+                        id="promptPhotoInput"
+                        accept="image/png, image/jpeg, image/webp"
+                    />
+                    <label for="rating">Rating:</label>
+                    <select id="rating" list="rating-datalist">
+                        <option value="-">-</option>
+                        <option value="Favourite">Favourite</option>
+                        <option value="Good">Good</option>
+                    </select>
+
+                    <button type="submit" id="submitPromptBtn">Add</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div
+            id="editModal"
+            class="modal hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="editModalTitle"
+        >
+            <div class="modal-content">
+                <span id="closeEditModal" class="close" title="Close"
+                    >&times;</span
+                >
+                <h2
+                    id="editModalTitle"
+                    style="margin-top: 0; color: var(--accent)"
+                >
+                    Edit Entry
+                </h2>
+                <form id="editModalForm" autocomplete="off">
+                    <label for="editPhotoInput"
+                        >Main Photo (jpg, png, webp):</label
+                    >
+                    <input
+                        type="file"
+                        id="editPhotoInput"
+                        accept="image/png, image/jpeg, image/webp"
+                    />
+
+                    <label for="editAiNameInput">AI Name:</label>
+                    <input
+                        list="ai-names"
+                        id="editAiNameInput"
+                        name="editAiNameInput"
+                        autocomplete="off"
+                        required
+                    />
+
+                    <label for="editModelNameInput">Model Name:</label>
+                    <input
+                        list="model-names"
+                        id="editModelNameInput"
+                        name="editModelNameInput"
+                        autocomplete="off"
+                        required
+                    />
+
+                    <label for="editInstaLinkInput">Link (URL):</label>
+                    <input
+                        type="url"
+                        id="editInstaLinkInput"
+                        name="editInstaLinkInput"
+                        placeholder="https://example.com"
+                    />
+
+                    <label for="editPromptPhotoInput"
+                        >Prompt Text Photo (jpg, png, webp):</label
+                    >
+                    <input
+                        type="file"
+                        id="editPromptPhotoInput"
+                        accept="image/png, image/jpeg, image/webp"
+                    />
+                    <label for="editRating">Rating:</label>
+                    <select id="editRating" list="rating-datalist">
+                        <option value="-">-</option>
+                        <option value="Favourite">Favourite</option>
+                        <option value="Good">Good</option>
+                    </select>
+
+                    <button type="submit" id="updatePromptBtn">Update</button>
+                </form>
+            </div>
+        </div>
+
+        <script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore-compat.js"></script>
+
+        <script>
+            // FIREBASE CONFIGURATION - Fill with your firebase config or leave empty for testing
+            const firebaseConfig = {
+                // Your firebase config here
+                apiKey: "AIzaSyBGM_ws-4leOmvLLzIEU62y36cHLjYeezQ",
+                authDomain: "my-bookmarks-01.firebaseapp.com",
+                projectId: "my-bookmarks-01",
+                storageBucket: "my-bookmarks-01.firebasestorage.app",
+                messagingSenderId: "202931759065",
+                appId: "1:202931759065:web:ccfa3cf456370d839a5bc8",
+            };
+            firebase.initializeApp(firebaseConfig);
+            const db = firebase.firestore();
+
+            const collectionName = "instaPrompts1";
+            const firestoreUploadDownscaledHeight = 300; // Main photo resize height
+            const promptPhotoDownscaledHeight = 400; // Prompt Photo resize height for storage only
+
+            // UI Elements
+            const cardsContainer = document.getElementById("cardsContainer");
+            const modal = document.getElementById("modal");
+            const addPromptBtn = document.getElementById("addPromptBtn");
+            const closeModalBtn = document.getElementById("closeModal");
+            const modalForm = document.getElementById("modalForm");
+            const promptsCountText =
+                document.getElementById("prompt-count-text");
+            const searchInput = document.getElementById("searchInput");
+
+            const editModal = document.getElementById("editModal");
+            const closeEditModalBtn = document.getElementById("closeEditModal");
+            const editModalForm = document.getElementById("editModalForm");
+
+            let promptsCount = 0;
+            let editingCardElement = null;
+            let editingDocId = null;
+            let editingPhotoBase64 = null; // For main photo base64
+            let editingPromptPhotoBase64 = null; // For prompt photo base64
+
+            // SVGs for Link Icon and Download Button
+            const linkSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3" class="link-icon" title="Open Link">
+            <path d="m256-240-56-56 384-384H240v-80h480v480h-80v-344L256-240Z"></path>
+            </svg>`;
+            const downloadSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3" title="Download Prompt Photo">
+            <path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"></path>
+            </svg>`;
+
+            // Helpers
+            function showModal() {
+                modal.classList.remove("hidden");
+            }
+            function hideModal() {
+                modal.classList.add("hidden");
+                modalForm.reset();
+            }
+            function showEditModal() {
+                editModal.classList.remove("hidden");
+            }
+            function hideEditModal() {
+                editModal.classList.add("hidden");
+                editModalForm.reset();
+            }
+
+            closeModalBtn.onclick = hideModal;
+            closeEditModalBtn.onclick = hideEditModal;
+
+            addPromptBtn.onclick = showModal;
+
+            window.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    hideModal();
+                    hideEditModal();
+                }
+            });
+
+            // Resize and convert image file to base64 resized with specified height, maintaining aspect ratio
+            function fileToBase64Resized(file, targetHeight) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const aspectRatio = img.width / img.height;
+                            const canvas = document.createElement("canvas");
+                            canvas.height = targetHeight;
+                            canvas.width = Math.round(
+                                targetHeight * aspectRatio
+                            );
+                            const ctx = canvas.getContext("2d");
+                            ctx.drawImage(
+                                img,
+                                0,
+                                0,
+                                canvas.width,
+                                canvas.height
+                            );
+                            // JPEG quality 1 for best quality; adjust 0.1 - 1 if needed
+                            const resizedBase64 = canvas.toDataURL(
+                                "image/jpeg",
+                                1
+                            );
+                            resolve(resizedBase64);
+                        };
+                        img.onerror = reject;
+                        img.src = reader.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // Convert base64 dataUri to Blob for download
+            function base64ToBlob(base64Data) {
+                const parts = base64Data.split(";base64,");
+                const contentType = parts[0].split(":")[1];
+                const raw = window.atob(parts[1]);
+                const rawLength = raw.length;
+                const uInt8Array = new Uint8Array(rawLength);
+                for (let i = 0; i < rawLength; ++i) {
+                    uInt8Array[i] = raw.charCodeAt(i);
+                }
+                return new Blob([uInt8Array], { type: contentType });
+            }
+
+            // Save new document
+            modalForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const photoFile =
+                    document.getElementById("photoInput").files[0];
+                const promptPhotoFile =
+                    document.getElementById("promptPhotoInput").files[0];
+                const aiName = document
+                    .getElementById("aiNameInput")
+                    .value.trim();
+                const modelName = document
+                    .getElementById("modelNameInput")
+                    .value.trim();
+                const instaLink = document
+                    .getElementById("instaLinkInput")
+                    .value.trim();
+                const rating = document.getElementById("rating").value || "-";
+
+                if (!photoFile || !aiName || !modelName) {
+                    alert("Main Photo, AI Name, and Model Name are required.");
+                    return;
+                }
+
+                try {
+                    const photoBase64 = await fileToBase64Resized(
+                        photoFile,
+                        firestoreUploadDownscaledHeight
+                    );
+                    let promptPhotoBase64 = "";
+                    if (promptPhotoFile) {
+                        promptPhotoBase64 = await fileToBase64Resized(
+                            promptPhotoFile,
+                            promptPhotoDownscaledHeight
+                        );
+                    }
+
+                    const newDoc = {
+                        photo: photoBase64,
+                        aiName,
+                        modelName,
+                        instaLink,
+                        rating,
+                        promptPhoto: promptPhotoBase64,
+                        timestamp: Date.now(),
+                    };
+
+                    const docRef = await db
+                        .collection(collectionName)
+                        .add(newDoc);
+                    renderCard(newDoc, docRef.id);
+                    promptsCount++;
+                    updatePromptsCount();
+                    hideModal();
+                } catch (error) {
+                    alert("Error saving entry: " + error.message);
+                }
+            });
+
+            // Update existing document
+            editModalForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!editingDocId) {
+                    alert("No entry selected for editing.");
+                    return;
+                }
+
+                const photoFile =
+                    document.getElementById("editPhotoInput").files[0];
+                const promptPhotoFile = document.getElementById(
+                    "editPromptPhotoInput"
+                ).files[0];
+                const aiName = document
+                    .getElementById("editAiNameInput")
+                    .value.trim();
+                const modelName = document
+                    .getElementById("editModelNameInput")
+                    .value.trim();
+                const instaLink = document
+                    .getElementById("editInstaLinkInput")
+                    .value.trim();
+                const rating = document.getElementById("editRating").value || "-";
+
+                if (!aiName || !modelName) {
+                    alert("AI Name and Model Name are required.");
+                    return;
+                }
+
+                try {
+                    // Use existing photo if none chosen
+                    let photoBase64 = editingPhotoBase64 || "";
+                    if (photoFile) {
+                        photoBase64 = await fileToBase64Resized(
+                            photoFile,
+                            firestoreUploadDownscaledHeight
+                        );
+                    }
+
+                    // Use existing promptPhoto if none chosen
+                    let promptPhotoBase64 = editingPromptPhotoBase64 || "";
+                    if (promptPhotoFile) {
+                        promptPhotoBase64 = await fileToBase64Resized(
+                            promptPhotoFile,
+                            promptPhotoDownscaledHeight
+                        );
+                    }
+
+                    const updatedDoc = {
+                        photo: photoBase64,
+                        aiName,
+                        modelName,
+                        instaLink,
+                        rating,
+                        promptPhoto: promptPhotoBase64,
+                        timestamp: Date.now(),
+                    };
+
+                    await db
+                        .collection(collectionName)
+                        .doc(editingDocId)
+                        .set(updatedDoc);
+
+                    // Remove old card and re-render new one
+                    if (editingCardElement) {
+                        editingCardElement.remove();
+                    }
+                    renderCard(updatedDoc, editingDocId);
+
+                    hideEditModal();
+                } catch (error) {
+                    alert("Error updating entry: " + error.message);
+                }
+            });
+
+            // Render a card from Firestore data
+            function renderCard(docData, id) {
+                const cardDiv = document.createElement("div");
+                cardDiv.className = "card";
+                cardDiv.setAttribute("data-id", id);
+                cardDiv.setAttribute("data-rating", (docData.rating || "-").toLowerCase());
+
+
+                // Main Image
+                const imgTag = document.createElement("img");
+                imgTag.src = docData.photo;
+                imgTag.alt = "Main Photo";
+                imgTag.style.height = "400px";
+                imgTag.style.width = "auto";
+                cardDiv.appendChild(imgTag);
+
+                // Ai Name and Model Name Container
+                const aiNameModelDiv = document.createElement("div");
+                aiNameModelDiv.className = "aiNameModelDiv";
+
+                const aiNameDiv = document.createElement("div");
+                aiNameDiv.className = "ai-name";
+                aiNameDiv.textContent = docData.aiName;
+                aiNameModelDiv.appendChild(aiNameDiv);
+
+                const modelNameDiv = document.createElement("div");
+                modelNameDiv.className = "model-name";
+                modelNameDiv.textContent = docData.modelName;
+                aiNameModelDiv.appendChild(modelNameDiv);
+
+                cardDiv.appendChild(aiNameModelDiv);
+
+                // Ai Name and Model Name Container
+                const downloadBtnDiv = document.createElement("div");
+                downloadBtnDiv.className = "downloadBtnDiv";
+
+                // Link SVG clickable
+                if (docData.instaLink && docData.instaLink.trim() !== "") {
+                    const linkA = document.createElement("a");
+                    linkA.href = docData.instaLink;
+                    linkA.target = "_blank";
+                    linkA.rel = "noopener noreferrer";
+                    linkA.innerHTML = linkSvg;
+                    downloadBtnDiv.appendChild(linkA);
+                }
+
+                // Download promptPhoto SVG button
+                if (docData.promptPhoto && docData.promptPhoto.trim() !== "") {
+                    const downloadBtn = document.createElement("button");
+                    downloadBtn.className = "download-btn";
+                    downloadBtn.title = "Download Prompt Photo";
+                    downloadBtn.innerHTML = downloadSvg;
+                    downloadBtn.onclick = () => {
+                        const blob = base64ToBlob(docData.promptPhoto);
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = `promptPhoto_${id}.jpg`;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        URL.revokeObjectURL(url);
+                    };
+                    downloadBtnDiv.appendChild(downloadBtn);
+                }
+
+                cardDiv.appendChild(downloadBtnDiv);
+
+                // Edit and Delete buttons container
+                const editDelBtnDiv = document.createElement("div");
+                editDelBtnDiv.className = "editDelBtnDiv";
+
+                // Edit Button
+                const editBtn = document.createElement("button");
+                editBtn.className = "edit-btn";
+                editBtn.title = "Edit Entry";
+                editBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#4a90e2">
+                <path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>
+                </svg>`;
+
+                editBtn.onclick = () => {
+                    // Open edit modal and pre-fill
+                    showEditModal();
+                    editingDocId = id;
+                    editingCardElement = cardDiv;
+
+                    // Prefill fields
+                    document.getElementById("editAiNameInput").value =
+                        docData.aiName || "";
+                    document.getElementById("editModelNameInput").value =
+                        docData.modelName || "";
+                    document.getElementById("editInstaLinkInput").value =
+                        docData.instaLink || "";
+                    document.getElementById("editRating").value = docData.rating || "-";
+
+                    editingPhotoBase64 = docData.photo || "";
+                    editingPromptPhotoBase64 = docData.promptPhoto || "";
+
+                    // Clear file inputs on open
+                    document.getElementById("editPhotoInput").value = "";
+                    document.getElementById("editPromptPhotoInput").value = "";
+                };
+                editDelBtnDiv.appendChild(editBtn);
+
+                // Delete Button
+                const deleteBtn = document.createElement("button");
+                deleteBtn.className = "delete-btn";
+                deleteBtn.title = "Delete Entry";
+                deleteBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ff3b3b">
+                <path d="m376-300 104-104 104 104 56-56-104-104 104-104-56-56-104 104-104-104-56 56 104 104-104 104 56 56Zm-96 180q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520Zm-400 0v520-520Z"/>
+                </svg>`;
+
+                deleteBtn.onclick = async () => {
+                    const confirmed = window.confirm(
+                        "Delete this entry permanently?"
+                    );
+                    if (!confirmed) return;
+                    try {
+                        await db.collection(collectionName).doc(id).delete();
+                        cardDiv.remove();
+                        promptsCount--;
+                        updatePromptsCount();
+                        alert("Entry deleted.");
+                    } catch (error) {
+                        alert("Error deleting entry: " + error.message);
+                    }
+                };
+                editDelBtnDiv.appendChild(deleteBtn);
+
+                // Favourite/Rating Button
+                const favBtn = document.createElement("button");
+                favBtn.className = "fav-btn";
+                favBtn.innerHTML = `
+                <svg width="24px" height="24px" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1.24 8.24L8 15l6.76-6.76C15.55 7.45 16 6.37 16 5.24V5.05C16 2.81 14.18 1 11.95 1c-1.23 0-2.39.56-3.17 1.52L8 3.5l-.78-.98C6.45 1.56 5.28 1 4.05 1 1.81 1 0 2.81 0 5.05v.19c0 1.13.45 2.2 1.24 3z"
+                    fill="${docData.rating === "Favourite" ? "red" : "#5b5b5b"}"/>
+                </svg>
+                `;
+                favBtn.title = "Add to Favourites";
+
+                // Toggle Rating on Click
+                favBtn.addEventListener("click", function() {
+                    const docRef = db.collection(collectionName).doc(id);
+                    const newRating = docData.rating === "Favourite" ? "-" : "Favourite";
+                    docRef.set({ rating: newRating }, { merge: true });
+                    // Update SVG color
+                    favBtn.querySelector("svg path").setAttribute("fill", newRating === "Favourite" ? "red" : "#5b5b5b");
+                    cardDiv.setAttribute("data-rating", (newRating).toLowerCase());
+                    docData.rating = newRating;
+                });
+                editDelBtnDiv.appendChild(favBtn);
+
+                cardDiv.appendChild(editDelBtnDiv);
+                cardsContainer.prepend(cardDiv);
+            }
+
+            // Update the count on UI
+            function updatePromptsCount() {
+                promptsCountText.textContent = `Entries Count: ${promptsCount}`;
+            }
+
+            // Fetch and display all entries at page load
+            async function loadEntries() {
+                cardsContainer.innerHTML = "";
+                promptsCount = 0;
+                try {
+                    const querySnapshot = await db
+                        .collection(collectionName)
+                        .orderBy("timestamp", "asc")
+                        .get();
+                    querySnapshot.forEach((doc) => {
+                        const data = doc.data();
+                        renderCard(data, doc.id);
+                        promptsCount++;
+                    });
+                    updatePromptsCount();
+                } catch (error) {
+                    alert("Error loading entries: " + error.message);
+                }
+            }
+
+            // Search filter by Ai Name or Model Name (case-insensitive)
+            function filterCards() {
+                const searchVal = searchInput.value.trim().toLowerCase();
+                let visibleCount = 0;
+                document.querySelectorAll(".card").forEach((card) => {
+                    const aiName =
+                        card
+                            .querySelector(".ai-name")
+                            ?.textContent.toLowerCase() || "";
+                    const modelName =
+                        card
+                            .querySelector(".model-name")
+                            ?.textContent.toLowerCase() || "";
+                    const rating = (card.getAttribute("data-rating") || "-").toLowerCase();
+                    const matches =
+                        aiName.includes(searchVal) ||
+                        modelName.includes(searchVal) ||
+                        rating.includes(searchVal);
+                    if (matches) {
+                        card.classList.remove("hidden");
+                        visibleCount++;
+                    } else {
+                        card.classList.add("hidden");
+                    }
+                });
+                promptsCountText.textContent = `Entries Count: ${visibleCount}`;
+            }
+
+            searchInput.addEventListener("input", filterCards);
+
+            // Initialize
+            loadEntries();
+        </script>
+    </body>
+</html>
